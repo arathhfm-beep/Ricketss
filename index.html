@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema Integral de Vigilancia Rickettsiosis</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Plus Jakarta Sans & Lucide Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .form-input {
+      width: 100%;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.75rem;
+      border: 1px solid #cbd5e1;
+      font-size: 0.875rem;
+      background-color: #ffffff;
+      transition: all 0.2s;
+    }
+    .form-input:focus {
+      outline: none;
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+    }
+    .section-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 1px solid #f1f5f9;
+      padding-bottom: 0.5rem;
+      margin-bottom: 1rem;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800">
+
+  <!-- HEADER -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="bg-red-600 p-2 rounded-xl text-white shadow-md shadow-red-100">
+          <i data-lucide="activity" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold text-slate-900">Control Operativo de Rickettsiosis</h1>
+          <p class="text-xs text-slate-500">Vigilancia Epidemiológica, Entomológica y Control de Vectores</p>
+        </div>
+      </div>
+      <span class="bg-red-50 text-red-700 text-xs font-bold px-3 py-1.5 rounded-xl border border-red-200 flex items-center gap-1">
+        <span class="w-2 h-2 rounded-full bg-red-600 animate-pulse"></span> Programa Zoonosis
+      </span>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+    
+    <!-- TABS NAVIGATION -->
+    <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-4 mb-6">
+      <button type="button" onclick="switchTab('tab-identificacion')" id="btn-tab-identificacion" class="px-4 py-2 rounded-xl font-medium text-sm transition-all duration-200 bg-indigo-600 text-white shadow-sm flex items-center gap-2">
+        <i data-lucide="clipboard-list" class="w-4 h-4"></i> 1. Identificación y Origen
+      </button>
+      <button type="button" onclick="switchTab('tab-entomologico')" id="btn-tab-entomologico" class="px-4 py-2 rounded-xl font-medium text-sm transition-all duration-200 bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 flex items-center gap-2">
+        <i data-lucide="bug" class="w-4 h-4"></i> 2. Estudio Entomológico
+      </button>
+      <button type="button" onclick="switchTab('tab-mascotas')" id="btn-tab-mascotas" class="px-4 py-2 rounded-xl font-medium text-sm transition-all duration-200 bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 flex items-center gap-2">
+        <i data-lucide="dog" class="w-4 h-4"></i> 3. Tratamiento de Mascotas
+      </button>
+      <button type="button" onclick="switchTab('tab-rociado')" id="btn-tab-rociado" class="px-4 py-2 rounded-xl font-medium text-sm transition-all duration-200 bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 flex items-center gap-2">
+        <i data-lucide="spray-can" class="w-4 h-4"></i> 4. Rociado / Fumigación
+      </button>
+      <button type="button" onclick="switchTab('tab-verificacion')" id="btn-tab-verificacion" class="px-4 py-2 rounded-xl font-medium text-sm transition-all duration-200 bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 flex items-center gap-2">
+        <i data-lucide="check-square" class="w-4 h-4"></i> 5. Verificación Posterior
+      </button>
+    </div>
+
+    <!-- MAIN FORM -->
+    <form id="formPlataforma" class="space-y-6">
+
+      <!-- ========================================== -->
+      <!-- TAB 1: IDENTIFICACIÓN Y ORIGEN (DINÁMICO)  -->
+      <!-- ========================================== -->
+      <div id="tab-identificacion" class="space-y-6">
+        
+        <!-- selector de origen de actividad -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <label class="text-sm font-semibold text-slate-700 block">Origen o Tipo de la Actividad</label>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            
+            <label class="relative flex flex-col p-4 rounded-xl border-2 border-indigo-600 bg-indigo-50/40 cursor-pointer transition select-none group" id="label-caso">
+              <input type="radio" name="tipo_origen" value="caso" class="sr-only" checked onchange="cambiarOrigen('caso')">
+              <div class="flex items-center justify-between mb-2">
+                <span class="p-2 bg-indigo-600 text-white rounded-lg group-hover:scale-105 transition"><i data-lucide="user-search" class="w-5 h-5"></i></span>
+                <div class="w-4 h-4 rounded-full border-4 border-indigo-600 bg-white" id="radio-dot-caso"></div>
+              </div>
+              <span class="font-bold text-slate-900 text-sm">Por Caso Notificado</span>
+              <span class="text-xs text-slate-500 mt-1">Bloqueo epidemiológico en torno a un folio SINAVE.</span>
+            </label>
+
+            <label class="relative flex flex-col p-4 rounded-xl border border-slate-200 bg-white cursor-pointer transition select-none group hover:border-slate-300" id="label-brigada">
+              <input type="radio" name="tipo_origen" value="brigada" class="sr-only" onchange="cambiarOrigen('brigada')">
+              <div class="flex items-center justify-between mb-2">
+                <span class="p-2 bg-slate-100 text-slate-600 rounded-lg group-hover:scale-105 transition"><i data-lucide="users" class="w-5 h-5"></i></span>
+                <div class="w-4 h-4 rounded-full border border-slate-300 bg-white" id="radio-dot-brigada"></div>
+              </div>
+              <span class="font-bold text-slate-900 text-sm">Brigada / Ruta Libre</span>
+              <span class="text-xs text-slate-500 mt-1">Barrido sistemático planificado o sectorización rutinaria.</span>
+            </label>
+
+            <label class="relative flex flex-col p-4 rounded-xl border border-slate-200 bg-white cursor-pointer transition select-none group hover:border-slate-300" id="label-actividad">
+              <input type="radio" name="tipo_origen" value="actividad" class="sr-only" onchange="cambiarOrigen('actividad')">
+              <div class="flex items-center justify-between mb-2">
+                <span class="p-2 bg-slate-100 text-slate-600 rounded-lg group-hover:scale-105 transition"><i data-lucide="sparkles" class="w-5 h-5"></i></span>
+                <div class="w-4 h-4 rounded-full border border-slate-300 bg-white" id="radio-dot-actividad"></div>
+              </div>
+              <span class="font-bold text-slate-900 text-sm">Actividad Especial</span>
+              <span class="text-xs text-slate-500 mt-1">Plazas, panteones, escuelas o ferias de salud de Zoonosis.</span>
+            </label>
+
+          </div>
+        </div>
+
+        <!-- Estrategia y estudio generales -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">Estrategia Barrido/Bloqueo</label>
+            <select class="form-input bg-white"><option>BLOQUEO</option><option>BARRIDO</option></select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">Tipo de Estudio Encuesta</label>
+            <select class="form-input bg-white"><option>ENCUESTA</option><option>VERIFICACIÓN</option></select>
+          </div>
+        </div>
+
+        <!-- Bloque de Identificación del Caso (Ocultable dinámicamente) -->
+        <div id="bloque-datos-caso" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div class="md:col-span-4"><h3 class="section-title"><i data-lucide="file-text" class="text-red-500 w-4 h-4"></i> Datos de Notificación del Caso</h3></div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">Jurisdicción Sanitaria</label>
+            <input type="text" placeholder="Ej. Jurisdicción 1" class="form-input">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">Folio SINAVE</label>
+            <input type="text" placeholder="Número de folio" class="form-input">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">Fecha Notificación Zoonosis</label>
+            <input type="date" class="form-input">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">Unidad Notificante</label>
+            <input type="text" placeholder="Hospital o Centro de Salud" class="form-input">
+          </div>
+          <div class="md:col-span-3">
+            <label class="block text-xs font-medium text-slate-500 mb-1">Nombre del Paciente</label>
+            <input type="text" placeholder="Nombre completo" class="form-input">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">Condición del Px.</label>
+            <select class="form-input bg-white"><option>PROBABLE</option><option>CONFIRMADO</option><option>DEFUNCIÓN</option></select>
+          </div>
+        </div>
+
+        <!-- COMPLEMENTO DE ESTERILIZACIÓN SOLICITADO -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+            <h3 class="section-title mb-0 border-b-0 pb-0"><i data-lucide="syringe" class="text-emerald-500 w-4 h-4"></i> Actividad Quirúrgica de Esterilización</h3>
+          </div>
+          <div class="flex items-center justify-between bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <div>
+              <label class="text-sm font-medium text-slate-900 block">¿Se realizaron cirugías de esterilización en esta actividad?</label>
+              <span class="text-xs text-slate-500">Habilita los libros de folios autorizados para control de poblaciones.</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="toggleEsterilizado" onclick="toggleEsterilizacion()" class="w-12 h-6 bg-slate-200 rounded-full transition relative focus:outline-none">
+                <div id="toggleKnob" class="w-4 h-4 bg-white rounded-full absolute top-1 left-1 shadow-sm transition"></div>
+              </button>
+              <span id="txtToggle" class="text-xs font-bold text-slate-400 w-6">NO</span>
+            </div>
+          </div>
+          <!-- Campos Ocultos de Esterilización -->
+          <div id="campos-esterilizacion" class="grid grid-cols-1 md:grid-cols-2 gap-4 hidden">
+            <div>
+              <label class="block text-xs font-medium text-slate-500 mb-1">Folio de Esterilización (Rango o Único)</label>
+              <input type="text" placeholder="Ej. FOL-EST-2026-001" class="form-input border-emerald-300">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-500 mb-1">Total de Mascotas Esterilizadas</label>
+              <input type="number" min="0" placeholder="0" class="form-input border-emerald-300">
+            </div>
+          </div>
+        </div>
+
+        <!-- Ubicación Geográfica -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div class="md:col-span-4"><h3 class="section-title"><i data-lucide="map-pin" class="text-indigo-500 w-4 h-4"></i> Ubicación Geográfica de la Intervención</h3></div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">Municipio</label>
+            <input type="text" class="form-input">
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-xs font-medium text-slate-500 mb-1">Calle y No.</label>
+            <input type="text" class="form-input">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">Colonia</label>
+            <input type="text" class="form-input">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">Sector</label>
+            <input type="text" class="form-input">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">Manzana</label>
+            <input type="text" class="form-input">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">Fecha de Encuesta</label>
+            <input type="date" class="form-input">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">Semana Epidemiológica</label>
+            <input type="number" min="1" max="53" class="form-input" placeholder="Semana de acciones">
+          </div>
+        </div>
+
+        <!-- Motivos de No Ejecución -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <h3 class="section-title"><i data-lucide="alert-triangle" class="text-amber-500 w-4 h-4"></i> Incidencias de Campo</h3>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">En caso de NO salir a realizar las acciones de control poner motivo:</label>
+            <textarea rows="2" placeholder="Describir causas o reprogramación..." class="form-input"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========================================================================= -->
+      <!-- [TABS 2, 3, 4 Y 5 SE MANTIENEN CON TODAS TUS VARIABLES TÉCNICAS INTACTAS] -->
+      <!-- ========================================================================= -->
+      
+      <!-- TAB 2: ESTUDIO ENTOMOLÓGICO -->
+      <div id="tab-entomologico" class="space-y-6 hidden">
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-2 md:grid-cols-5 gap-4">
+          <div class="col-span-2 md:col-span-5"><h3 class="section-title"><i data-lucide="home" class="text-indigo-500 w-4 h-4"></i> Control de Viviendas Inspeccionadas e Inquilinos</h3></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Total Viv. Inspeccionadas</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Viv. con Perro</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Viv. con Gato</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Viv. con Perros y Gatos</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Viv. Sin Animales</label><input type="number" class="form-input"></div>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div class="md:col-span-4"><h3 class="section-title"><i data-lucide="search" class="text-indigo-500 w-4 h-4"></i> Presencia de Vectores en Estructura (Viviendas)</h3></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Viv. Solo Larvas Garr.</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Viv. Garr. Sin Animales</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Viv. Garr. Con Animales</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Viv. con Pulgas</label><input type="number" class="form-input"></div>
+          <div class="bg-slate-50 p-3 rounded-xl"><label class="block text-xs font-medium text-slate-600 mb-1">No. Larvas Garrapatas (Viv)</label><input type="number" class="form-input"></div>
+          <div class="bg-slate-50 p-3 rounded-xl"><label class="block text-xs font-medium text-slate-600 mb-1">No. Ninfas Garrapatas (Viv)</label><input type="number" class="form-input"></div>
+          <div class="bg-slate-50 p-3 rounded-xl"><label class="block text-xs font-medium text-slate-600 mb-1">No. Adultos Garrapatas (Viv)</label><input type="number" class="form-input"></div>
+          <div class="bg-indigo-50 p-3 rounded-xl border border-indigo-100"><label class="block text-xs font-bold text-indigo-700 mb-1">Total Garrapatas Viviendas</label><input type="number" class="form-input bg-white font-bold" readonly></div>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div class="md:col-span-4"><h3 class="section-title"><i data-lucide="shield-alert" class="text-indigo-500 w-4 h-4"></i> Carga Vectorial Directa en Mascotas</h3></div>
+          <div class="p-4 bg-orange-50/50 border border-orange-100 rounded-2xl space-y-3">
+            <h4 class="text-xs font-bold text-orange-800 uppercase">Monitoreo Felino</h4>
+            <div><label class="text-[11px] text-slate-500 block">Gatos Inspeccionados</label><input type="number" class="form-input"></div>
+            <div><label class="text-[11px] text-slate-500 block">Gatos con Garrapatas</label><input type="number" class="form-input"></div>
+            <div><label class="text-[11px] text-slate-500 block">Gatos con Pulgas</label><input type="number" class="form-input"></div>
+          </div>
+          <div class="p-4 bg-blue-50/50 border border-blue-100 rounded-2xl space-y-3 md:col-span-2 grid grid-cols-2 gap-2">
+            <h4 class="text-xs font-bold text-blue-800 uppercase col-span-2">Conteo en Perros</h4>
+            <div><label class="text-[11px] text-slate-500 block">No. Larvas en Perros</label><input type="number" class="form-input"></div>
+            <div><label class="text-[11px] text-slate-500 block">No. Ninfas en Perros</label><input type="number" class="form-input"></div>
+            <div><label class="text-[11px] text-slate-500 block">No. Adultos en Perros</label><input type="number" class="form-input"></div>
+            <div><label class="text-[11px] font-bold text-blue-700 block">Total Garrapatas Perros</label><input type="number" class="form-input font-bold" readonly></div>
+            <div class="col-span-2"><label class="text-[11px] text-slate-500 block">Perros Solo Larvas Garrapatas</label><input type="number" class="form-input"></div>
+          </div>
+          <div class="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-2">
+            <h4 class="text-xs font-bold text-slate-700 uppercase">Severidad en Perros</h4>
+            <div class="grid grid-cols-2 gap-2">
+              <div><label class="text-[10px] text-slate-500 block">Nula (0)</label><input type="number" class="form-input"></div>
+              <div><label class="text-[10px] text-slate-500 block">Leve (1-10)</label><input type="number" class="form-input"></div>
+              <div><label class="text-[10px] text-slate-500 block">Moderada (11-50)</label><input type="number" class="form-input"></div>
+              <div><label class="text-[10px] text-slate-500 block">Severa (>50)</label><input type="number" class="form-input"></div>
+            </div>
+            <div><label class="text-[11px] font-bold text-slate-700 block">Total Perros Revisados</label><input type="number" class="form-input bg-white font-bold" readonly></div>
+            <div><label class="text-[11px] text-slate-500 block">No. Perros con Pulgas</label><input type="number" class="form-input"></div>
+          </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="md:col-span-2"><h3 class="section-title"><i data-lucide="user" class="text-indigo-500 w-4 h-4"></i> Personal Responsable del Estudio</h3></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Nombre (s) y Apellidos del Brigadista 1</label><input type="text" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Nombre (s) y Apellidos del Brigadista 2</label><input type="text" class="form-input"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: TRATAMIENTO DE MASCOTAS -->
+      <div id="tab-mascotas" class="space-y-6 hidden">
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div class="md:col-span-4"><h3 class="section-title"><i data-lucide="calculator" class="text-indigo-500 w-4 h-4"></i> Viviendas Visitadas y Cobertura</h3></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Viv. Trabajadas Con Animales</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Viv. Trabajadas Sin Animales</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Cerradas</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Deshabitadas</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Lote Baldio</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1 text-red-600">Renuentes</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">Total de Viviendas Visitadas</label><input type="number" class="form-input bg-slate-100 font-bold" readonly></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Habitantes Beneficiados</label><input type="number" class="form-input"></div>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="section-title"><i data-lucide="pill" class="text-emerald-500 w-4 h-4"></i> Ectodesparasitados (Perros)</h3>
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4 bg-slate-50 p-4 rounded-xl">
+            <div><label class="block text-xs font-medium text-slate-600 mb-1">Total de Perros Censados</label><input type="number" class="form-input"></div>
+            <div><label class="block text-xs font-medium text-slate-600 mb-1">Perros Vacunados Contra la Rabia</label><input type="number" class="form-input"></div>
+            <div><label class="block text-xs font-medium text-slate-600 mb-1">Total de Perros Tratados</label><input type="number" class="form-input font-bold text-emerald-600"></div>
+            <div><label class="block text-xs font-medium text-slate-600 mb-1">Nombre del Producto Utilizado para Perros</label><input type="text" class="form-input"></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="border border-slate-200 p-3 rounded-xl"><span class="text-xs font-bold text-slate-700 block mb-1">Talla XCH Pipeta/Tableta</span><input type="number" placeholder="Cant" class="form-input mb-1"><input type="text" placeholder="Lote" class="form-input text-xs"></div>
+            <div class="border border-slate-200 p-3 rounded-xl"><span class="text-xs font-bold text-slate-700 block mb-1">Talla CH Pipeta/Tableta</span><input type="number" placeholder="Cant" class="form-input mb-1"><input type="text" placeholder="Lote" class="form-input text-xs"></div>
+            <div class="border border-slate-200 p-3 rounded-xl"><span class="text-xs font-bold text-slate-700 block mb-1">Talla M Pipeta/Tableta</span><input type="number" placeholder="Cant" class="form-input mb-1"><input type="text" placeholder="Lote" class="form-input text-xs"></div>
+            <div class="border border-slate-200 p-3 rounded-xl"><span class="text-xs font-bold text-slate-700 block mb-1">Talla G Pipeta/Tableta</span><input type="number" placeholder="Cant" class="form-input mb-1"><input type="text" placeholder="Lote" class="form-input text-xs"></div>
+          </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-5 gap-4">
+          <div class="md:col-span-5"><h3 class="section-title"><i data-lucide="smile" class="text-orange-500 w-4 h-4"></i> Control Felino</h3></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Total de Gatos Censados</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Gatos Vacunados Contra la Rabia</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">No. Gatos Tratados</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Lote</label><input type="text" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Nombre del Producto Utilizado para Gatos</label><input type="text" class="form-input"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: ROCIADO / FUMIGACIÓN -->
+      <div id="tab-rociado" class="space-y-6 hidden">
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div class="md:col-span-4"><h3 class="section-title"><i data-lucide="beaker" class="text-indigo-500 w-4 h-4"></i> Especificaciones del Rociado</h3></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Insecticida Empleado en la Estrategia</label><input type="text" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Equipo de Rociado: Manual o Motorizado</label><select class="form-input bg-white"><option>MANUAL</option><option>MOTORIZADO</option></select></div>
+          <div class="md:col-span-2"><label class="block text-xs font-medium text-slate-500 mb-1">Maquina: Marca</label><input type="text" class="form-input"></div>
+          <div class="md:col-span-2"><label class="block text-xs font-medium text-slate-500 mb-1">Rociado Intra y Peridomiciliar</label><select class="form-input bg-white"><option>SÍ</option><option>NO</option></select></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Viviendas con Rociado Peridomiciliar</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Viviendas Trabajadas</label><input type="number" class="form-input"></div>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-2 md:grid-cols-5 gap-4">
+          <div class="col-span-2 md:col-span-5"><h3 class="section-title"><i data-lucide="bar-chart-3" class="text-indigo-500 w-4 h-4"></i> Coberturas Rociado</h3></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Viviendas Visitadas Para Rociar</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Total Viviendas Cerradas</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Total Viviendas Deshabitadas</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Total Viviendas Renuentes</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Lote Baldio</label><input type="number" class="form-input"></div>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div class="md:col-span-4"><h3 class="section-title"><i data-lucide="percent" class="text-indigo-500 w-4 h-4"></i> Rendimiento</h3></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">No. de Cargas</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Promedio de Vivs. Trab. X Carga</label><input type="number" readonly class="form-input bg-slate-50"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">% de Cobertura (Intra y Peri)</label><input type="text" readonly class="form-input bg-indigo-50/50 text-indigo-700 font-bold"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Total Habitantes Beneficiados</label><input type="number" class="form-input"></div>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="md:col-span-3"><h3 class="section-title"><i data-lucide="users" class="text-indigo-500 w-4 h-4"></i> Personal Responsable</h3></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Nombre (s) y Apellidos del Brigadista 1</label><input type="text" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Nombre (s) y Apellidos del Brigadista 2</label><input type="text" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Nombre (s) y Apellidos del Supervisor</label><input type="text" class="form-input"></div>
+        </div>
+      </div>
+
+      <!-- TAB 5: VERIFICACIÓN POSTERIOR -->
+      <div id="tab-verificacion" class="space-y-6 hidden">
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="md:col-span-2"><h3 class="section-title"><i data-lucide="calendar" class="text-indigo-500 w-4 h-4"></i> Datos de Calidad</h3></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Fecha de Verificación</label><input type="date" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Total de Viviendas Inspeccionadas (Post)</label><input type="number" class="form-input"></div>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="col-span-2 md:col-span-4"><h3 class="section-title"><i data-lucide="layers" class="text-indigo-500 w-4 h-4"></i> Evaluación Vectorial Post-Intervención</h3></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Total de Viviendas con Perro</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Total de Viviendas con Gato</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Total de Viviendas con Perros y Gatos</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Total de Viviendas Sin Animales</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Total de Viviendas con Solo Larvas Garrapatas</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1 font-bold text-red-600">Total de Perros con Solo Larvas Garrapatas</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Total de Viviendas con Garrapatas Sin Animales</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Total de Viviendas con Garrapatas Con Animales</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Total de Viviendas con Pulgas</label><input type="number" class="form-input"></div>
+          
+          <div class="col-span-2 md:col-span-4 border-t border-slate-100 my-1"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">No. Larvas Garrapatas en Viviendas</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">No. Ninfas Garrapatas en Viviendas</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">No. Adultos Garrapatas en Viviendas</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-bold text-emerald-700 mb-1">Total Garrapatas en Viviendas</label><input type="number" class="form-input font-bold" readonly></div>
+          
+          <div class="col-span-2 md:col-span-4 border-t border-slate-100 my-1"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Gatos con Garrapatas</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Gatos con Pulgas</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Gatos Inspeccionados</label><input type="number" class="form-input"></div>
+          
+          <div class="col-span-2 md:col-span-4 border-t border-slate-100 my-1"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">No. Larvas Garrapatas en Perros</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">No. Ninfas Garrapatas en Perros</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">No. Adultos Garrapatas en Perros</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-bold text-emerald-700 mb-1">Total Garrapatas en Perros</label><input type="number" class="form-input font-bold" readonly></div>
+          
+          <div class="col-span-2 md:col-span-4 border-t border-slate-100 my-1"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Perros Garrapatas Nula</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Perros Garrapatas Leve</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Perros Garrapatas Moderada</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Perros Garrapatas Severa</label><input type="number" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Total de Perros Revisados</label><input type="number" class="form-input" readonly></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">No. de Perros con Pulgas</label><input type="number" class="form-input"></div>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="md:col-span-3"><h3 class="section-title"><i data-lucide="user-check" class="text-indigo-500 w-4 h-4"></i> Validación de Cierre</h3></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Nombre (s) y Apellidos del Brigadista 1</label><input type="text" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Nombre (s) y Apellidos del Brigadista 2</label><input type="text" class="form-input"></div>
+          <div><label class="block text-xs font-medium text-slate-500 mb-1">Nombre (s) y apellidos del supervisor</label><input type="text" class="form-input"></div>
+        </div>
+      </div>
+
+      <!-- BOTTOM CONTROL BUTTONS -->
+      <div class="flex items-center justify-between pt-4 border-t border-slate-200">
+        <span class="text-xs text-slate-400 font-medium">* Validar la integridad de los datos de esterilización y estadios biológicos antes de enviar.</span>
+        <div class="flex items-center gap-3">
+          <button type="button" class="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-600 bg-white hover:bg-slate-50 font-medium text-sm transition">
+            Limpiar Campos
+          </button>
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm transition shadow-md flex items-center gap-2">
+            <i data-lucide="save" class="w-4 h-4"></i> Guardar Todo el Bloque
+          </button>
+        </div>
+      </div>
+
+    </form>
+  </main>
+
+  <!-- LOGICA JS INTERACTIVA -->
+  <script>
+    lucide.createIcons();
+
+    let esterilizadoActivo = false;
+
+    // Control de visibilidad para Caso o Brigada/Actividad Especial
+    function cambiarOrigen(tipo) {
+      const bloqueDatosCaso = document.getElementById('bloque-datos-caso');
+      const tipos = ['caso', 'brigada', 'actividad'];
+      
+      tipos.forEach(t => {
+        const label = document.getElementById(`label-${t}`);
+        const dot = document.getElementById(`radio-dot-${t}`);
+        
+        if(t === tipo) {
+          label.classList.add('border-indigo-600', 'bg-indigo-50/40');
+          label.classList.remove('border-slate-200', 'bg-white');
+          dot.classList.add('border-indigo-600', 'bg-white', 'border-4');
+          dot.classList.remove('border-slate-300');
+        } else {
+          label.classList.remove('border-indigo-600', 'bg-indigo-50/40');
+          label.classList.add('border-slate-200', 'bg-white');
+          dot.classList.remove('border-indigo-600', 'bg-white', 'border-4');
+          dot.classList.add('border-slate-300');
+        }
+      });
+
+      // Si es brigada o actividad, ocultamos el bloque del paciente SINAVE
+      if (tipo === 'caso') {
+        bloqueDatosCaso.classList.remove('hidden');
+      } else {
+        bloqueDatosCaso.classList.add('hidden');
+      }
+    }
+
+    // Control del Switch interactivo de Esterilización
+    function toggleEsterilizacion() {
+      esterilizadoActivo = !esterilizadoActivo;
+      const toggle = document.getElementById('toggleEsterilizado');
+      const knob = document.getElementById('toggleKnob');
+      const txt = document.getElementById('txtToggle');
+      const campos = document.getElementById('campos-esterilizacion');
+
+      if (esterilizadoActivo) {
+        toggle.classList.remove('bg-slate-200');
+        toggle.classList.add('bg-emerald-500');
+        knob.style.transform = 'translateX(24px)';
+        txt.textContent = 'SÍ';
+        txt.classList.remove('text-slate-400');
+        txt.classList.add('text-emerald-600');
+        campos.classList.remove('hidden');
+      } else {
+        toggle.classList.remove('bg-emerald-500');
+        toggle.classList.add('bg-slate-200');
+        knob.style.transform = 'translateX(0px)';
+        txt.textContent = 'NO';
+        txt.classList.remove('text-emerald-600');
+        txt.classList.add('text-slate-400');
+        campos.classList.add('hidden');
+      }
+    }
+
+    // Cambiar de Pestaña Técnico-Operativa
+    function switchTab(targetTabId) {
+      const tabs = ['tab-identificacion', 'tab-entomologico', 'tab-mascotas', 'tab-rociado', 'tab-verificacion'];
+      tabs.forEach(tabId => {
+        const element = document.getElementById(tabId);
+        const btn = document.getElementById(`btn-${tabId}`);
+        
+        if (tabId === targetTabId) {
+          element.classList.remove('hidden');
+          btn.classList.remove('bg-white', 'text-slate-600', 'border-slate-200');
+          btn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+        } else {
+          element.classList.add('hidden');
+          btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+          btn.classList.add('bg-white', 'text-slate-600', 'border-slate-200');
+        }
+      });
+      lucide.createIcons();
+    }
+  </script>
+</body>
+</html>
